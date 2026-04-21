@@ -26,13 +26,44 @@ user before acting on a pattern.
 - Ensure the shell command timeout is at least 120000 ms (2 minutes) so runs are not cut off.
 - Use Python 3.11+ (the CLI relies on features not present in Python 3.9).
 
+### Example: reflect on a project's recent sessions
+
+```bash
+python3 reflect_sessions.py --project ExampleProject --limit 2 --output-style human --output -
+```
+
+Expected output:
+
+```
+project: ExampleProject (2)
+  title: Normalize markup milestones for documents
+  last_updated: 2026-01-11T18:02:12Z
+  reflected_at: 2026-01-11T18:05:02Z
+  cache_status: fresh
+  cache_status_reason: cache_up_to_date
+  reflection:
+    The session focused on normalizing milestone tags and inline markers across
+    documents, with repeated attention to validation steps and edge cases in
+    annotation handling.
+
+  title: Content export pipeline error triage
+  last_updated: 2026-01-10T09:44:51Z
+  reflected_at: 2026-01-10T09:47:03Z
+  cache_status: fresh
+  cache_status_reason: cache_up_to_date
+  reflection:
+    This session dealt with triaging export failures in the content pipeline,
+    especially around missing metadata and inconsistent abbreviations.
+```
+
 ## Workflow
 
 1. **Choose scope**: `--project`, `--since`, `--until`, `--session-id(s)`, `--limit`.
    Note: the most recent session is skipped unless `--include-most-recent`.
 2. **Generate reflections**: `python3 reflect_sessions.py ...` and adjust
    `--refresh-mode`, `--prompt-preset`, `--prompt-text`, `--prompt-file`, or Codex flags only when asked.
-3. **Respond carefully**: highlight repeated, non-niche patterns and keep claims
+3. **Validate output**: confirm the command produced results — check for empty project lists (no matching sessions) or errors on stderr. If no sessions match, broaden filters or use `--list-projects` to verify available projects. If the command times out, increase the shell timeout or add `--sequential` to reduce parallelism.
+4. **Respond carefully**: highlight repeated, non-niche patterns and keep claims
    tentative unless the user confirms them.
 
 ## Prompt presets
@@ -50,6 +81,13 @@ Available presets:
 
 Use `--prompt-preset <name>` to select one, `--prompt-text "<prompt>"` for inline prompts,
 or `--prompt-file /path/to/prompt.md` for a custom prompt file.
+
+## Troubleshooting
+
+- **No sessions found**: Run `--list-projects` to verify available projects. Broaden `--since`/`--until` or remove `--project` to widen scope.
+- **Command times out**: Increase shell timeout beyond 120000 ms or add `--sequential` to run reflections one at a time.
+- **Codex not found**: Ensure `codex` is on PATH, or pass `--codex-path /path/to/codex`. The CLI also checks VS Code extension bins under `~/.vscode`.
+- **Stale reflections**: Use `--refresh-mode auto` to refresh out-of-date cache entries, or `--refresh-mode always` to force regeneration.
 
 ## References
 
